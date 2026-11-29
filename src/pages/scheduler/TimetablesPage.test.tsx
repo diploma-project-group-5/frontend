@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { timetableApi } from '@/api/endpoints';
+import { schoolApi, timetableApi } from '@/api/endpoints';
 import { renderPage, startMockBackend } from '@/test/render';
 import { TimetablesPage } from './TimetablesPage';
 
@@ -28,6 +28,30 @@ describe('Розклад · редактор чернетки', () => {
   beforeEach(async () => {
     sessionStorage.clear();
     await startMockBackend();
+  });
+
+  it('чинна версія після зміни даних закладу пояснює, що навантаження застаріле', async () => {
+    const profile = await schoolApi.getProfile();
+    await schoolApi.putProfile({ shelter_capacity: (profile.shelter_capacity ?? 100) - 10 });
+    renderPage(<TimetablesPage />, {
+      path: '/scheduler/timetables/:id?',
+      url: '/scheduler/timetables',
+    });
+    expect(
+      await screen.findByText(/Навантаження пораховано для даних закладу на момент побудови/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/побудуйте нову чернетку/)).toBeInTheDocument();
+  });
+
+  it('без змін даних закладу пояснення про застаріле навантаження немає', async () => {
+    renderPage(<TimetablesPage />, {
+      path: '/scheduler/timetables/:id?',
+      url: '/scheduler/timetables',
+    });
+    await screen.findByRole('button', { name: 'Створити копію для правок' });
+    expect(
+      screen.queryByText(/Навантаження пораховано для даних закладу на момент побудови/),
+    ).not.toBeInTheDocument();
   });
 
   it('подвійний клік «Створити копію для правок» — одна копія', async () => {

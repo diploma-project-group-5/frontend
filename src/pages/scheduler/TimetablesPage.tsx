@@ -490,6 +490,14 @@ function Editor({ id, onOpen }: { id: string; onOpen: (id: string) => void }) {
         )}
       </div>
       {copy.error && <ProblemNotice error={copy.error} />}
+      {v.data_changed_since_build && (
+        <Notice tone="warn">
+          Навантаження пораховано для даних закладу на момент побудови. Відтоді дані закладу
+          змінилися (наприклад, місткість укриття) — побудуйте нову чернетку, щоб побачити розклад
+          під поточні дані
+          {v.state === 'published' ? '; чинну версію замінить лише публікація нової.' : '.'}
+        </Notice>
+      )}
 
       <div className={s.dtabs} style={{ ['--n' as string]: days.length }}>
         {days.map((dd) => {

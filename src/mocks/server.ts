@@ -195,7 +195,8 @@ const notFound = () => problem(404, 'not_found', 'Not Found');
 /** Кожна зміна даних закладу: snapshot_version + 1, версії «дані змінилися», запис журналу. */
 function dataChanged(action: string, target: string | null, details: Record<string, unknown> = {}) {
   d.profile.snapshot_version++;
-  for (const v of versions.values()) if (v.state === 'validated') v.data_changed_since_build = true;
+  // Як сервер: «дані змінилися» — у кожної версії, побудованої на старішому знімку, і в опублікованої теж.
+  for (const v of versions.values()) v.data_changed_since_build = true;
   audit(action, target, details);
 }
 
@@ -581,8 +582,7 @@ function handle(url: URL, path: string, method: string, init: RequestInit | unde
     }
     Object.assign(d.profile, body, { name: d.profile.name });
     d.profile.snapshot_version++;
-    for (const v of versions.values())
-      if (v.state === 'validated') v.data_changed_since_build = true;
+    for (const v of versions.values()) v.data_changed_since_build = true;
     audit('profile_updated', null, { fields: Object.keys(body) });
     return json(200, d.profile);
   }

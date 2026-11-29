@@ -33,6 +33,11 @@ export function StatusChips() {
       {scheduled && (
         <Chip tone="acc">Запланована версія з {formatDate(scheduled.effective_from!)}</Chip>
       )}
+      {!activeAlert && current?.data_changed_since_build ? (
+        <Chip tone="warn">Дані змінилися після побудови чинного розкладу — перевірте його</Chip>
+      ) : scheduled?.data_changed_since_build ? (
+        <Chip tone="warn">Дані змінилися після побудови запланованої версії — перевірте її</Chip>
+      ) : null}
     </div>
   );
 }
